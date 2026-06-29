@@ -1,0 +1,5 @@
+build/
+vcpkg/
+out/
+.vs/
+.vscode/
