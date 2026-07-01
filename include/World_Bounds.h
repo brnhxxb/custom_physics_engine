@@ -8,11 +8,7 @@ struct World_Bounds {
     float top;
     float bottom;
 
-    float restitution = 0.0f; //сила отскока
-    float sleepThreshold = 0.05f; //порог отстановки 
-
     void resolve(Body& body) {
-        if (body.isSleeping) return; // спящее тело не трогаем вообще
 
         const float sleepClamp = 0.05f;
 
