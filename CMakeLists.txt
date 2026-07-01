@@ -10,7 +10,7 @@ find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System)
 
 add_executable(balancer
     "src/main.cpp"
-)
+ "include/Camera.h")
 
 target_link_libraries(balancer PRIVATE
     SFML::Graphics
