@@ -9,7 +9,7 @@ include_directories(include) #для .h файлов
 find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System)
 
 add_executable(balancer
-    src/main.cpp
+    "src/main.cpp"
 )
 
 target_link_libraries(balancer PRIVATE
