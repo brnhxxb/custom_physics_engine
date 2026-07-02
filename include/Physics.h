@@ -1,15 +1,19 @@
 #pragma once
 #include "Body.h"
-#include "Sleep.h"
 
 class Physics {
 public:
-    Vector2D gravity = {0.f, 9.81f};
-    SleepSystem sleep;
+    Vector2D gravity = { 0.f, 9.81f };
 
     void integrate(Body& body, float dt) {
-        if (body.isSleeping) return;
-        body.velocity += gravity * dt;
-        body.position += body.velocity * dt;
+
+        body.force += gravity * body.mass;
+        Vector2D acceleration = body.force / body.mass; //вычисляем ускорение
+
+        Vector2D oldposition = body.position;
+        body.position = 2 * body.position - body.previousPosition + acceleration * dt * dt; //формула движения по Верле
+        body.previousPosition = oldposition;
+
+        body.force = { 0,0 }; //зануляем силы
     }
 };
