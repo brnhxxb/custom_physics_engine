@@ -17,6 +17,11 @@ int main() {
     Camera camera;
     sf::Clock clock;
 
+    const float fixedDt = 1.f / 60.f; //шаг 1/60 сек
+    const int subSteps = 6;
+    const float subDt = fixedDt / static_cast<float>(subSteps);
+    float accumulator = 0.f;
+
     Vector2D worldSize = { 800.f / camera.scale, 600.f / camera.scale };
     World_Bounds world{ 0.f, worldSize.x, 0.f, worldSize.y };
 
@@ -33,27 +38,37 @@ int main() {
     sphereShape.setFillColor(sf::Color::Green);
 
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "SFML");
-    sf::Color background = sf::Color::Black;
-
     window.setFramerateLimit(144);
+
     while (window.isOpen()) {
-        float dt = clock.restart().asSeconds();
-        dt = std::min(dt, 1.f / 30.f);
+        float frameDt = clock.restart().asSeconds();
+        frameDt = std::min(frameDt, 0.25f);
+        accumulator += frameDt;
 
         while (const auto event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) { window.close(); }
+
+            if (const auto* scroll = event->getIf<sf::Event::MouseWheelScrolled>()) {
+                float zoomFactor = (scroll->delta > 0) ? 1.1f : (1.f / 1.1f);
+                sf::Vector2f mousePos(static_cast<float>(scroll -> position.x),
+                    static_cast<float>(scroll -> position.y));
+                camera.zoomAt(mousePos , zoomFactor);
+            }
         }
 
-        //симуляция
-        physics.integrate(sphere, dt); //обработка физики
-        world.resolve(sphere); //проверка столкновений
+
+        // физика — фиксированный шаг, может отработать 0, 1 или несколько раз за кадр
+        while (accumulator >= fixedDt) {
+            for (int i = 0; i < subSteps; i++) {
+                physics.integrate(sphere, subDt);
+                world.resolve(sphere);
+            }
+            accumulator -= fixedDt;
+        }
 
         //рендеринг
         sf::Vector2f screenPos = camera.worldToScreen(sphere.position); //теперь надо переводить координаты
         sphereShape.setPosition({ screenPos.x , screenPos.y }); //смена координат
-
-        //std::cout << "V: " << (sphere.position - sphere.previousPosition) << ", " << sphere.position.y << "\n";
-        //std::cout << "Pos: " << sphere.position.x << ", " << sphere.position.y;
 
         //отрисовка
         window.clear(); //очистка предыдущего кадра
