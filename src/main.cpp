@@ -52,8 +52,19 @@ int main() {
             0.4f
     });
 
+    bodies.push_back({
+        {3.5f, 3.5f},
+        {3.5f , 3.5f},
+        {0,0},
+        1.f,
+        0.1f,
+        0.5f,
+        0.99f,
+        0.4f
+    });
+
     std::vector<sf::CircleShape> shapes;
-    std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red };
+    std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red, sf::Color::Yellow };
 
     for (size_t i = 0; i < bodies.size(); i++) {
         sf::CircleShape shape(bodies[i].radius * camera.scale);
@@ -78,7 +89,8 @@ int main() {
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "SFML");
     window.setFramerateLimit(144);
 
-    while (window.isOpen()) {
+    while (window.isOpen()) 
+    {
         float frameDt = clock.restart().asSeconds();
         frameDt = std::min(frameDt, 0.25f);
         accumulator += frameDt;
@@ -101,21 +113,23 @@ int main() {
                 for (Body& body : bodies) physics.integrate(body, subDt);
 
                 for (Body& body : bodies) world.resolve(body);
-
+               
                 for (size_t i = 0; i < bodies.size(); i++) {
                     for (size_t j = i + 1; j < bodies.size(); j++) 
-                    {
                         collision.Circle_to_Circle(bodies[i], bodies[j]); //раздвинуть
+                }
+                
+                for (size_t i = 0; i < bodies.size(); i++) {
+                    for (size_t j = i + 1; j < bodies.size(); j++) {
                         collision.Resolve(bodies[i], bodies[j]); //раскинуть
                         collision.ResolveFriction(bodies[i], bodies[j]); //затормозить
-
-                    }
-                }
+                    }     
+                } 
             }
             accumulator -= fixedDt;
         }
 
-        //рендеринг
+        //рендерингн
         for (size_t i = 0; i < bodies.size(); i++) {
             shapes[i].setPosition(
                 camera.worldToScreen(bodies[i].position)

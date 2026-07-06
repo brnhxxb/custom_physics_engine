@@ -1,13 +1,59 @@
 #pragma once
 #include "Body.h"
+#include <algorithm>
 
-//struct Contact { //на будущее 
-//	Body* a;
-//	Body* b;
-//
-//	Vector2D normal;
-//	float penetration;
-//};
+struct Contact { //на будущее 
+	Body* a = nullptr;
+	Body* b = nullptr;
+
+	Vector2D normal;
+	float penetration = 0.0f;
+
+	float invMassA = 0.0f;
+	float invMassB = 0.0f;
+
+	Vector2D vA;
+	Vector2D vB;
+
+	float restitution = 0.0f;
+	float friction = 0.0f;
+
+	bool Generate(Body& bodyA, Body& bodyB) {
+		a = &bodyA;
+		b = &bodyB;
+
+		Vector2D delta = b->position - a->position;
+		float distance = delta.length();
+
+		float radiusSum = a->radius + b->radius;
+
+		if (distance >= radiusSum) return false;
+
+		if (distance < 0.0001f) {
+			delta = { 1.0f , 0.0f };
+			distance = 1.0f;
+		}
+
+		normal = delta / distance;
+
+		const float slop = 0.001f;
+		const float percent = 0.8f;
+
+		penetration = std::max(radiusSum - distance - slop, 0.0f);
+		penetration *= percent;
+
+		invMassA = 1.0f / a->mass;
+		invMassB = 1.0f / b->mass;
+
+		vA = a->position - a->previousPosition;
+		vB = b->position - b->previousPosition;
+
+		restitution = std::min(a->restitution, b->restitution);
+		friction = std::sqrt(a->friction * b->friction);
+
+		return true;
+	}
+};
 
 struct CollisionSystem {
 
@@ -17,7 +63,7 @@ struct CollisionSystem {
 		//исправление - раздвинуть тела в разные стороны корректировать velocity position-prevPosition 
 		Vector2D delta = b.position - a.position;  //получен вектор от А до В
 		float distance = delta.length();
-
+		
 		float radiusSum = a.radius + b.radius;
 
 		if (distance >= radiusSum) return;
@@ -26,8 +72,16 @@ struct CollisionSystem {
 			delta = { 1.0f , 0.f };
 			distance = 1.f;
 		}
-		
-		float penetration = radiusSum - distance;
+
+		const float slop = 0.001f;
+		const float percent = 0.8f;
+		//float penetration = radiusSum - distance;
+		float penetration = std::max(radiusSum - distance - slop, 0.0f);
+
+		if (penetration == 0.0f)
+			return;
+
+		penetration *= percent;
 		Vector2D normal = delta.normalized();
 
 		float invMassA = 1.f / a.mass;
@@ -95,6 +149,9 @@ struct CollisionSystem {
 
 		Vector2D relativeVelocity = vB - vA;
 
+		if (relativeVelocity.length() < 0.01f)
+			return;
+
 		float velocityAlongTangent = relativeVelocity.dot(tangent); //скорость вдоль касательной
 
 		float invMassA = 1.0f / a.mass;
@@ -119,6 +176,7 @@ struct CollisionSystem {
 		float mu = std::sqrt(a.friction * b.friction);
 
 		jt = std::clamp(jt, -mu * j, mu * j);
+
 
 		//jt - касательный импульс
 		//mu - коэф трения
