@@ -8,4 +8,9 @@ struct Body {
 
     float mass;
     float radius;
+
+    float restitution = 0.5f;
+    float damping;
+
+    float friction = 0.4f;
 };

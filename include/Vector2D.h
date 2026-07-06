@@ -48,6 +48,8 @@ struct Vector2D {
         if (len == 0) return { 0, 0 };
         return { x / len, y / len };
     }
+
+    float dot (const Vector2D& other) const { return x * other.x + y * other.y; }
 };
 Vector2D operator*(float k, const Vector2D& v) { return { v.x * k, v.y * k }; }
 
