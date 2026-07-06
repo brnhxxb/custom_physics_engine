@@ -1,5 +1,6 @@
 #include <iostream>
 #include <SFML/Graphics.hpp>
+#include <vector>
 
 #include "Vector2D.h"
 #include "Body.h"
@@ -27,43 +28,51 @@ int main() {
     Vector2D worldSize = { 800.f / camera.scale, 600.f / camera.scale };
     World_Bounds world{ 0.f, worldSize.x, 0.f, worldSize.y };
 
-    Body sphere{
-        //{1.0f, 2.0f},
-        //{1.0f, 2.0f},
-        {1.0f, 2.0f},
-        {0.95, 1.95f},
-        {0,0 },
-        5.0f,
-        0.1f,
-        0.5f,
-        0.99f
-    };
+    std::vector<Body> bodies;
 
-    Body sphere1{
-        //{1.15f, 2.0f}, //pos
-        //{1.15f, 2.0f}, //prevPos
-        {1.15f, 2.0f},
-        {1.15f, 2.0f},
-        {0,0 },
-        1.0f,
-        0.1f,
-        0.5f,
-        0.99f
-    };
+    bodies.push_back({
+            {1.0f, 2.0f},
+            {0.95f, 2.0f},
+            {0, 0},
+            5.f,
+            0.1f,
+            0.5f,
+            0.99f,
+            0.4f
+    });
+    
+    bodies.push_back({
+            {1.15f , 2.0f},
+            {1.15f, 2.0f},
+            {0,0},
+            1.f,
+            0.1f,
+            0.5f,
+            0.99f,
+            0.4f
+    });
 
-    //test
-    //sphere.position = { 1.0f, 2.0f };
-    //sphere.previousPosition = { 0.95f, 2.0f };
+    std::vector<sf::CircleShape> shapes;
+    std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red };
 
-    //sphere1.position = { 1.15f, 2.0f };
-    //sphere1.previousPosition = { 1.15f, 2.0f };
+    for (size_t i = 0; i < bodies.size(); i++) {
+        sf::CircleShape shape(bodies[i].radius * camera.scale);
 
-    sf::CircleShape sphereShape(sphere.radius * camera.scale);
-    sphereShape.setOrigin({ sphere.radius * camera.scale , sphere.radius * camera.scale });
-    sphereShape.setFillColor(sf::Color::Green);
+        shape.setOrigin({
+            bodies[i].radius * camera.scale,
+            bodies[i].radius * camera.scale
+            });
 
-    sf::CircleShape sphereShape1(sphere.radius * camera.scale);
-    sphereShape1.setOrigin({ sphere1.radius * camera.scale , sphere1.radius * camera.scale });
+        shape.setFillColor(i < colors.size() ? colors[i] : sf::Color::White);
+        shapes.push_back(shape);
+    }
+
+    sf::CircleShape sphereShape0(bodies[0].radius * camera.scale);
+    sphereShape0.setOrigin({ bodies[0].radius * camera.scale , bodies[0].radius * camera.scale});
+    sphereShape0.setFillColor(sf::Color::Green);
+
+    sf::CircleShape sphereShape1(bodies[1].radius * camera.scale);
+    sphereShape1.setOrigin({ bodies[1].radius * camera.scale , bodies[1].radius * camera.scale});
     sphereShape1.setFillColor(sf::Color::Red);
 
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "SFML");
@@ -85,33 +94,45 @@ int main() {
             }
         }
 
-
         //фиксированный шаг, может отработать 0, 1 или несколько раз за кадр
         while (accumulator >= fixedDt) {
             for (int i = 0; i < subSteps; i++) {
-                physics.integrate(sphere, subDt);
-                physics.integrate(sphere1, subDt);
 
-                world.resolve(sphere);
-                world.resolve(sphere1);
-                
-                collision.Circle_to_Circle(sphere, sphere1); //раздвинуть
-                collision.Resolve(sphere, sphere1); //раскинуть
-                collision.ResolveFriction(sphere, sphere1); //затормозить
+                for (Body& body : bodies) physics.integrate(body, subDt);
+
+                for (Body& body : bodies) world.resolve(body);
+
+                for (size_t i = 0; i < bodies.size(); i++) {
+                    for (size_t j = i + 1; j < bodies.size(); j++) 
+                    {
+                        collision.Circle_to_Circle(bodies[i], bodies[j]); //раздвинуть
+                        collision.Resolve(bodies[i], bodies[j]); //раскинуть
+                        collision.ResolveFriction(bodies[i], bodies[j]); //затормозить
+
+                    }
+                }
             }
             accumulator -= fixedDt;
         }
 
         //рендеринг
-        sf::Vector2f screenPos = camera.worldToScreen(sphere.position); //теперь надо переводить координаты
-        sf::Vector2f screenPos1 = camera.worldToScreen(sphere1.position);
-        sphereShape.setPosition(screenPos); //смена координат
-        sphereShape1.setPosition(screenPos1);
-
-        //отрисовка
+        for (size_t i = 0; i < bodies.size(); i++) {
+            shapes[i].setPosition(
+                camera.worldToScreen(bodies[i].position)
+                );
+        }
+        ////аналог:
+        //sf::Vector2f screenPos0 = camera.worldToScreen(bodies[0].position);
+        //sphereShape0.setPosition(screenPos0);
+        //sf::Vector2f screenPos1 = camera.worldToScreen(bodies[1].position);
+        //sphereShape1.setPosition(screenPos1);
+       
         window.clear(); //очистка предыдущего кадра
-        window.draw(sphereShape);
-        window.draw(sphereShape1);
+        
+        //отрисовка
+        for (auto& shape : shapes) {
+            window.draw(shape);
+        }
         window.display();
     }
 
