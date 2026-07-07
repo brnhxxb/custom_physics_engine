@@ -8,6 +8,9 @@
 #include "World_Bounds.h"
 #include "CollisionSystem.h"
 #include "Camera.h"
+#include "BroadPhase.h"
+
+#include "TestSpawn.h"
 
 std::ostream& operator << (std::ostream& os, const Vector2D& v) {
     os << v.x << ", " << v.y;
@@ -19,6 +22,8 @@ int main() {
     Camera camera;
     CollisionSystem collision;
     sf::Clock clock;
+    Contact contact;
+    BroadPhase broadPhase;
 
     const float fixedDt = 1.f / 60.f; //шаг 1/60 сек
     const int subSteps = 6;
@@ -29,7 +34,12 @@ int main() {
     World_Bounds world{ 0.f, worldSize.x, 0.f, worldSize.y };
 
     std::vector<Body> bodies;
+    
+    // ДЛЯ СПАВН ТЕСТА:
+    // std::vector<sf::CircleShape> shapes;
+    // SpawnGridOfBodies(bodies, shapes, camera, 100);
 
+    //КОМЕНТИТЬ ЛЛЯ СПАВНТЕСТА
     bodies.push_back({
             {1.0f, 2.0f},
             {0.95f, 2.0f},
@@ -53,8 +63,8 @@ int main() {
     });
 
     bodies.push_back({
-        {3.5f, 3.5f},
-        {3.5f , 3.5f},
+        {1.8f, 1.8f},
+        {1.8f , 1.8f},
         {0,0},
         1.f,
         0.1f,
@@ -63,6 +73,10 @@ int main() {
         0.4f
     });
 
+    
+
+    
+    //КОМЕНТИТЬ ЕСЛИ НУЖЕН СПАВНТЕСТ 
     std::vector<sf::CircleShape> shapes;
     std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red, sf::Color::Yellow };
 
@@ -78,17 +92,14 @@ int main() {
         shapes.push_back(shape);
     }
 
-    sf::CircleShape sphereShape0(bodies[0].radius * camera.scale);
-    sphereShape0.setOrigin({ bodies[0].radius * camera.scale , bodies[0].radius * camera.scale});
-    sphereShape0.setFillColor(sf::Color::Green);
-
-    sf::CircleShape sphereShape1(bodies[1].radius * camera.scale);
-    sphereShape1.setOrigin({ bodies[1].radius * camera.scale , bodies[1].radius * camera.scale});
-    sphereShape1.setFillColor(sf::Color::Red);
 
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "SFML");
     window.setFramerateLimit(144);
 
+    sf::Clock fpsClock;
+    int frameCount = 0;
+
+    // ЦИКЛ ОТОЮРАЖЕНИЯ ОКНА
     while (window.isOpen()) 
     {
         float frameDt = clock.restart().asSeconds();
@@ -113,18 +124,16 @@ int main() {
                 for (Body& body : bodies) physics.integrate(body, subDt);
 
                 for (Body& body : bodies) world.resolve(body);
-               
-                for (size_t i = 0; i < bodies.size(); i++) {
-                    for (size_t j = i + 1; j < bodies.size(); j++) 
-                        collision.Circle_to_Circle(bodies[i], bodies[j]); //раздвинуть
+
+                auto pairs = broadPhase.FindPairs(bodies);
+                for (auto& pair : pairs) {
+                    if (contact.Generate(*pair.a, *pair.b)) {
+                        collision.Circle_to_Circle(contact);
+                        collision.Resolve(*pair.a, *pair.b);
+                        collision.ResolveFriction(*pair.a, *pair.b);
+                    }
                 }
                 
-                for (size_t i = 0; i < bodies.size(); i++) {
-                    for (size_t j = i + 1; j < bodies.size(); j++) {
-                        collision.Resolve(bodies[i], bodies[j]); //раскинуть
-                        collision.ResolveFriction(bodies[i], bodies[j]); //затормозить
-                    }     
-                } 
             }
             accumulator -= fixedDt;
         }
@@ -147,7 +156,17 @@ int main() {
         for (auto& shape : shapes) {
             window.draw(shape);
         }
+
         window.display();
+
+        frameCount++;
+        if (fpsClock.getElapsedTime().asSeconds() >= 0.5l) {
+            float fps = frameCount / fpsClock.getElapsedTime().asSeconds();
+            window.setTitle("SFML | FPS : " + std::to_string(static_cast<int>(fps))
+            + " | Bodies : " + std::to_string(bodies.size() ) );
+            frameCount = 0;
+            fpsClock.restart();
+        }
     }
 
     return 0;

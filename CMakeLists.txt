@@ -9,8 +9,8 @@ include_directories(include) #для .h файлов
 find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System)
 
 add_executable(balancer
-    src/main.cpp
- "include/Camera.h" "include/CollisionSystem.h")
+    "src/main.cpp"
+ "include/Camera.h" "include/CollisionSystem.h"   "include/BroadPhase.h" "include/TestSpawn.h" )
 
 target_link_libraries(balancer PRIVATE
     SFML::Graphics
