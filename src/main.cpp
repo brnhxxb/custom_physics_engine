@@ -73,9 +73,7 @@ int main() {
         0.4f
     });
 
-    
 
-    
     //КОМЕНТИТЬ ЕСЛИ НУЖЕН СПАВНТЕСТ 
     std::vector<sf::CircleShape> shapes;
     std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red, sf::Color::Yellow };
@@ -91,6 +89,7 @@ int main() {
         shape.setFillColor(i < colors.size() ? colors[i] : sf::Color::White);
         shapes.push_back(shape);
     }
+
 
 
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "SFML");
@@ -128,9 +127,9 @@ int main() {
                 auto pairs = broadPhase.FindPairs(bodies);
                 for (auto& pair : pairs) {
                     if (contact.Generate(*pair.a, *pair.b)) {
-                        collision.Circle_to_Circle(contact);
-                        collision.Resolve(*pair.a, *pair.b);
-                        collision.ResolveFriction(*pair.a, *pair.b);
+                        collision.PositionalCorrection(contact);
+                        collision.Resolve(contact);
+                        collision.ResolveFriction(contact);
                     }
                 }
                 

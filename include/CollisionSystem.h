@@ -76,7 +76,7 @@ struct Contact { //на будущее
 
 struct CollisionSystem {
 
-	void Circle_to_Circle(Contact& contact) {
+	void PositionalCorrection(Contact& contact) {
 		//вычислить дельту, найти расстояние, проверить разность расстояния и суммы радиусов
 		//если расстояние меньше суммы радиусов то пересечение
 		//исправление - раздвинуть тела в разные стороны корректировать velocity position-prevPosition 
@@ -100,75 +100,43 @@ struct CollisionSystem {
 		contact.b->previousPosition += shiftB;
 	}
 
-	void Resolve(Body& a, Body& b) {
-		Vector2D normal = b.position - a.position;
-		float distant = normal.length();
-		float radiusSum = a.radius + b.radius;
-
-		if (distant >= radiusSum) return;
-		if (distant < 0.0001f) {
-			return;
-		}
-
-		normal = normal / distant;
-
-		Vector2D va = a.position - a.previousPosition;
-		Vector2D vb = b.position - b.previousPosition;
-
-		Vector2D relativeVelocity = vb - va;
-
-		float velocityAlongNormal = relativeVelocity.x * normal.x + relativeVelocity.y * normal.y;
-		if (velocityAlongNormal > 0) return;
-		
-		float e = std::min(a.restitution, b.restitution);
-
-		float invMassA = 1.f / a.mass;
-		float invMassB = 1.f / b.mass;
-		float totalInvMass = invMassA + invMassB;
-
+	void Resolve(Contact& contact) {
+		float totalInvMass = contact.invMassA + contact.invMassB;
 		if (totalInvMass == 0.f) return; //гасится импульс за счет одинаковой массы
 
-		float j = -(1 + e) * velocityAlongNormal / totalInvMass;
-		Vector2D impulse = normal * j;
+		Vector2D relativeVelocity = contact.vB - contact.vA;
 
-		Vector2D newVa = va - impulse * invMassA;
-		Vector2D newVb = vb + impulse * invMassB;
+		float velocityAlongNormal = relativeVelocity.dot(contact.normal);
+		if (velocityAlongNormal > 0.0f) return;
 
-		a.previousPosition = a.position - newVa;
-		b.previousPosition = b.position - newVb;
+		float j = ( - (1 + contact.restitution) * velocityAlongNormal) / totalInvMass;
+
+		Vector2D impulse = contact.normal * j;
+
+		Vector2D newVA = contact.vA - impulse * contact.invMassA;
+		Vector2D newVB = contact.vB + impulse * contact.invMassB;
+
+		contact.a->previousPosition = contact.a->position - newVA;
+		contact.b->previousPosition = contact.b->position - newVB;
 	}
 
-	void ResolveFriction(Body& a, Body& b) {
-		Vector2D delta = b.position - a.position;
-		float distance = delta.length();
 
-		float radiusSum = a.radius + b.radius;
-		if (distance >= radiusSum) return;
+	void ResolveFriction(Contact& contact) {
+		Vector2D tangent(-contact.normal.y , contact.normal.x);
 
-		if (distance < 0.0001f) return;
-
-		Vector2D normal = delta / distance;
-		Vector2D tangent(-normal.y, normal.x);
-
-		Vector2D vA = a.position - a.previousPosition;
-		Vector2D vB = b.position - b.previousPosition;
-
-		Vector2D relativeVelocity = vB - vA;
+		Vector2D relativeVelocity = contact.vB - contact.vA;
 
 		if (relativeVelocity.length() < 0.01f) return;
 
 		float velocityAlongTangent = relativeVelocity.dot(tangent); //скорость вдоль касательной
-
-		float invMassA = 1.0f / a.mass;
-		float invMassB = 1.0f / b.mass;
-		float totalInvMass = invMassA + invMassB;
+		
+		float totalInvMass = contact.invMassA + contact.invMassB;
 
 		if (totalInvMass == 0.0f) return;
 
-		float velocityAlongNormal = relativeVelocity.dot(normal);
+		float velocityAlongNormal = relativeVelocity.dot(contact.normal);
 
-		float e = std::min(a.restitution, b.restitution);
-		float j = -(1.0f + e) * velocityAlongNormal;
+		float j = -(1.0f + contact.restitution) * velocityAlongNormal;
 		j /= totalInvMass;
 
 		float normalImpulseMagnitude = std::abs(j);
@@ -176,17 +144,18 @@ struct CollisionSystem {
 		float jt = -velocityAlongTangent;
 		jt /= totalInvMass;
 		
-		float mu = std::sqrt(a.friction * b.friction);
-
-		jt = std::clamp(jt, -mu * normalImpulseMagnitude, mu * normalImpulseMagnitude);
+		jt = std::clamp(
+			jt,
+			-contact.friction * normalImpulseMagnitude,
+			contact.friction * normalImpulseMagnitude);
 
 		Vector2D frictionImpulse = tangent * jt;
 
-		Vector2D newVa = vA - frictionImpulse * invMassA;
-		Vector2D newVb = vB + frictionImpulse * invMassB;
+		Vector2D newVa = contact.vA - frictionImpulse * contact.invMassA;
+		Vector2D newVb = contact.vB + frictionImpulse * contact.invMassB;
 
-		a.previousPosition = a.position - newVa;
-		b.previousPosition = b.position - newVb;
+		contact.a->previousPosition = contact.a->position - newVa;
+		contact.b->previousPosition = contact.b->position - newVb;
 	}
 
 };
