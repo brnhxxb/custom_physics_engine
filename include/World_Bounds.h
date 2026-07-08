@@ -10,8 +10,10 @@ struct World_Bounds {
 
     void resolve(Body& body) {
 
-        if (body.position.x > right - body.radius) {
-            body.position.x = right - body.radius;
+        float radius = body.BoundingRadius();
+
+        if (body.position.x > right - radius) {
+            body.position.x = right - radius;
             Vector2D velocity = body.position - body.previousPosition;
 
             velocity.x *= -body.restitution;
@@ -19,8 +21,8 @@ struct World_Bounds {
             body.previousPosition = body.position - velocity;
         }
 
-        if (body.position.x < left + body.radius) {
-            body.position.x = left + body.radius;
+        if (body.position.x < left + radius) {
+            body.position.x = left + radius;
             Vector2D velocity = body.position - body.previousPosition;
 
             velocity.x *= -body.restitution;
@@ -28,8 +30,8 @@ struct World_Bounds {
             body.previousPosition = body.position - velocity;
         }
 
-        if (body.position.y > bottom - body.radius) {
-            body.position.y = bottom - body.radius;
+        if (body.position.y > bottom - radius) {
+            body.position.y = bottom - radius;
             Vector2D velocity = body.position - body.previousPosition;
 
             velocity.y *= -body.restitution;
@@ -37,8 +39,8 @@ struct World_Bounds {
             body.previousPosition = body.position - velocity;
         }
 
-        if (body.position.y < top + body.radius) {
-            body.position.y = top + body.radius;
+        if (body.position.y < top + radius) {
+            body.position.y = top + radius;
             Vector2D velocity = body.position - body.previousPosition;
 
             velocity.y *= -body.restitution;

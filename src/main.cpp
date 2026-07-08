@@ -3,6 +3,8 @@
 #include <vector>
 
 #include "Vector2D.h"
+#include "Shape.h"
+#include "Circle.h"
 #include "Body.h"
 #include "Physics.h"
 #include "World_Bounds.h"
@@ -35,62 +37,72 @@ int main() {
 
     std::vector<Body> bodies;
     
-    // ДЛЯ СПАВН ТЕСТА:
-    // std::vector<sf::CircleShape> shapes;
-    // SpawnGridOfBodies(bodies, shapes, camera, 100);
+    // ДЛЯ СПАВН ТЕСТА РАСКОМЕНТИТЬ
+    /*
+    std::vector<sf::CircleShape> shapes;
+     SpawnGridOfBodies(bodies, shapes, camera, 250);
+    */
 
     //КОМЕНТИТЬ ЛЛЯ СПАВНТЕСТА
-    bodies.push_back({
+    Body body0{
             {1.0f, 2.0f},
             {0.95f, 2.0f},
             {0, 0},
             5.f,
-            0.1f,
             0.5f,
             0.99f,
-            0.4f
-    });
+            0.4f,
+            std::make_unique<Circle>(0.1f)
+    };
+    bodies.push_back(std::move(body0));
+
     
-    bodies.push_back({
+    Body body1{
             {1.15f , 2.0f},
             {1.15f, 2.0f},
             {0,0},
-            1.f,
-            0.1f,
+            5.f,
             0.5f,
             0.99f,
-            0.4f
-    });
+            0.4f,
+            std::make_unique<Circle>(0.1f)
+    };
+    bodies.push_back(std::move(body1));
 
-    bodies.push_back({
+    Body body2{
         {1.8f, 1.8f},
         {1.8f , 1.8f},
         {0,0},
-        1.f,
-        0.1f,
+        5.f,
         0.5f,
         0.99f,
-        0.4f
-    });
-
+        0.4f,
+        std::make_unique<Circle>(0.1f)
+    };
+    bodies.push_back(std::move(body2));
 
     //КОМЕНТИТЬ ЕСЛИ НУЖЕН СПАВНТЕСТ 
+    //***
     std::vector<sf::CircleShape> shapes;
     std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red, sf::Color::Yellow };
+    for (size_t i = 0; i < bodies.size(); i++)
+    {
+        float scaledRadius = bodies[i].shape->BoundingRadius() * camera.scale;
 
-    for (size_t i = 0; i < bodies.size(); i++) {
-        sf::CircleShape shape(bodies[i].radius * camera.scale);
+        sf::CircleShape shape(scaledRadius);
 
         shape.setOrigin({
-            bodies[i].radius * camera.scale,
-            bodies[i].radius * camera.scale
+            scaledRadius,
+            scaledRadius
             });
 
-        shape.setFillColor(i < colors.size() ? colors[i] : sf::Color::White);
+        shape.setFillColor(
+            i < colors.size() ? colors[i] : sf::Color::White
+        );
+
         shapes.push_back(shape);
     }
-
-
+    //***
 
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "SFML");
     window.setFramerateLimit(144);

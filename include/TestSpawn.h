@@ -63,20 +63,32 @@ inline void SpawnGridOfBodies(
 
         Vector2D pos = { x + jitterX, y + jitterY };
 
-        bodies.push_back({
-            pos,              // position
-            pos,              // previousPosition (скорость на старте = 0)
-            { 0.f, 0.f },     // force
-            mass,
-            radius,
-            restitution,
-            damping,
-            friction
-            });
+        //bodies.push_back({
+        //    pos,              // position
+        //    pos,              // previousPosition (скорость на старте = 0)
+        //    { 0.f, 0.f },     // force
+        //    mass,
+        //    radius,
+        //    restitution,
+        //    damping,
+        //    friction
+        //    });
 
-        float scaledRadius = radius * camera.scale;
+        Body body{
+            pos, pos, {0.f , 0.f}, mass, restitution, damping, friction,
+            std::make_unique<Circle>(radius) //ТУТ УКАЗАНО КАКИЕ ОБЬЕКТЫ СОЗДАЮТСЯ
+        };
+
+        bodies.push_back(std::move(body));
+
+        float scaledRadius = bodies.back().shape->BoundingRadius() * camera.scale;
+
         sf::CircleShape shape(scaledRadius);
-        shape.setOrigin({ scaledRadius, scaledRadius });
+
+        shape.setOrigin({
+                scaledRadius,
+                scaledRadius
+        });
 
         float hue = (360.f / static_cast<float>(count)) * static_cast<float>(i);
         shape.setFillColor(HSVtoRGB(hue, 0.8f, 1.0f));

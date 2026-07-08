@@ -10,7 +10,7 @@ find_package(SFML CONFIG REQUIRED COMPONENTS Graphics Window System)
 
 add_executable(balancer
     "src/main.cpp"
- "include/Camera.h" "include/CollisionSystem.h"   "include/BroadPhase.h" "include/TestSpawn.h" )
+ "include/Camera.h" "include/CollisionSystem.h"   "include/BroadPhase.h" "include/TestSpawn.h"  "include/Shape.h" "include/Circle.h" )
 
 target_link_libraries(balancer PRIVATE
     SFML::Graphics

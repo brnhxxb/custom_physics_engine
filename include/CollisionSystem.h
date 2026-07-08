@@ -27,7 +27,7 @@ struct Contact { //на будущее
 		Vector2D delta = b->position - a->position;
 		float distance = delta.length();
 
-		float radiusSum = a->radius + b->radius;
+		float radiusSum = this->a->BoundingRadius() + this->b->BoundingRadius();
 
 		if (distance >= radiusSum) return false;
 
