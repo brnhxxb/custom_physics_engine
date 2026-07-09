@@ -1,22 +1,22 @@
-#pragma once
-
+#include <memory>
 #include <vector>
 #include <cmath>
 #include <cstdlib>
 
-#include "Vector2D.h"
-#include "Body.h"
-#include "Camera.h"
+#include "Tests/TestSpawn.h"
+#include "Shapes/Circle.h"
+#include "Core/Vector2D.h"
+#include "Physics/Body.h"
+#include "Rendering/Camera.h"
 
 inline sf::Color HSVtoRGB(float h, float s, float v) {
+    h = std::fmod(h, 360.f);
+    if (h < 0) h += 360.f;
 
-	h = std::fmod(h, 360.f);
-	if (h < 0) h += 360.f;
-
-	float c = v * s;
-	float x = c * (1 - std::abs(std::fmod(h / 60.f, 2.f) - 1));
-	float m = v - c;
-	float r = 0, g = 0, b = 0;
+    float c = v * s;
+    float x = c * (1 - std::abs(std::fmod(h / 60.f, 2.f) - 1));
+    float m = v - c;
+    float r = 0, g = 0, b = 0;
 
     if (h < 60) { r = c; g = x; b = 0; }
     else if (h < 120) { r = x; g = c; b = 0; }
@@ -37,14 +37,14 @@ inline void SpawnGridOfBodies(
     std::vector<sf::CircleShape>& shapes,
     Camera& camera,
     int count,
-    float radius = 0.1f,
-    float startX = 1.0f,
-    float startY = 1.0f,
-    int columns = 10,
-    float mass = 1.0f,
-    float restitution = 0.5f,
-    float damping = 0.99f,
-    float friction = 0.4f)
+    float radius,
+    float startX,
+    float startY,
+    int columns,
+    float mass,
+    float restitution,
+    float damping,
+    float friction)
 {
     //spacing чуть больше диаметра, чтобы тела не пересекались на старте чтобы не разлетелись
     const float spacing = radius * 3.0f;
@@ -63,17 +63,6 @@ inline void SpawnGridOfBodies(
 
         Vector2D pos = { x + jitterX, y + jitterY };
 
-        //bodies.push_back({
-        //    pos,              // position
-        //    pos,              // previousPosition (скорость на старте = 0)
-        //    { 0.f, 0.f },     // force
-        //    mass,
-        //    radius,
-        //    restitution,
-        //    damping,
-        //    friction
-        //    });
-
         Body body{
             pos, pos, {0.f , 0.f}, mass, restitution, damping, friction,
             std::make_unique<Circle>(radius) //ТУТ УКАЗАНО КАКИЕ ОБЬЕКТЫ СОЗДАЮТСЯ
@@ -82,9 +71,7 @@ inline void SpawnGridOfBodies(
         bodies.push_back(std::move(body));
 
         float scaledRadius = bodies.back().shape->BoundingRadius() * camera.scale;
-
         sf::CircleShape shape(scaledRadius);
-
         shape.setOrigin({
                 scaledRadius,
                 scaledRadius
@@ -95,4 +82,25 @@ inline void SpawnGridOfBodies(
 
         shapes.push_back(shape);
     }
+}
+
+void SpawnTwoBodyCollisionTest(std::vector<Body>& bodies, std::vector<sf::CircleShape>& shapes, Camera& camera) {
+    //два тела летят навстречу друг другу с разной массой
+}
+
+void SpawnRestitutionTest(std::vector<Body>& bodies, std::vector<sf::CircleShape>& shapes, Camera& camera) {
+    //тело падает и отскакивает от пола с заданным restitution
+}
+
+void SpawnFrictionTest(std::vector<Body>& bodies, std::vector<sf::CircleShape>& shapes, Camera& camera) {
+    //тело скользит по горизонтали с заданным friction
+}
+
+std::vector<std::pair<std::string, SceneFunc>> GetTestScenes() {
+    return {
+        {"Grid stress test (250 bodies)", [](auto& b, auto& s, auto& c) { SpawnGridOfBodies(b, s, c, 250); }},
+        {"Two-body collision",            SpawnTwoBodyCollisionTest},
+        {"Restitution test",              SpawnRestitutionTest},
+        {"Friction test",                 SpawnFrictionTest},
+    };
 }
