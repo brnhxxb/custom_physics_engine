@@ -36,10 +36,11 @@ int main() {
     std::vector<Body> bodies;
     
     // ДЛЯ СПАВН ТЕСТА:
-    // std::vector<sf::CircleShape> shapes;
-    // SpawnGridOfBodies(bodies, shapes, camera, 100);
+     std::vector<sf::CircleShape> shapes;
+     SpawnGridOfBodies(bodies, shapes, camera, 250);
 
     //КОМЕНТИТЬ ЛЛЯ СПАВНТЕСТА
+    /*
     bodies.push_back({
             {1.0f, 2.0f},
             {0.95f, 2.0f},
@@ -72,23 +73,24 @@ int main() {
         0.99f,
         0.4f
     });
-
+    */
+    
 
     //КОМЕНТИТЬ ЕСЛИ НУЖЕН СПАВНТЕСТ 
-    std::vector<sf::CircleShape> shapes;
-    std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red, sf::Color::Yellow };
+    //std::vector<sf::CircleShape> shapes;
+    //std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red, sf::Color::Yellow };
 
-    for (size_t i = 0; i < bodies.size(); i++) {
-        sf::CircleShape shape(bodies[i].radius * camera.scale);
+    //for (size_t i = 0; i < bodies.size(); i++) {
+    //    sf::CircleShape shape(bodies[i].radius * camera.scale);
 
-        shape.setOrigin({
-            bodies[i].radius * camera.scale,
-            bodies[i].radius * camera.scale
-            });
+    //    shape.setOrigin({
+    //        bodies[i].radius * camera.scale,
+    //        bodies[i].radius * camera.scale
+    //        });
 
-        shape.setFillColor(i < colors.size() ? colors[i] : sf::Color::White);
-        shapes.push_back(shape);
-    }
+    //    shape.setFillColor(i < colors.size() ? colors[i] : sf::Color::White);
+    //    shapes.push_back(shape);
+    //}
 
 
 
