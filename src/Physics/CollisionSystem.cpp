@@ -1,4 +1,6 @@
 #include "Physics/CollisionSystem.h"
+#include "Core/Vector2D.h"
+#include "Physics/Body.h"
 #include <algorithm>
 
 bool Contact::Generate(Body& bodyA, Body& bodyB) {
@@ -10,7 +12,7 @@ bool Contact::Generate(Body& bodyA, Body& bodyB) {
 	Vector2D delta = b->position - a->position;
 	float distance = delta.length();
 
-	float radiusSum = a->radius + b->radius;
+	float radiusSum = this->a->BoundingRadius() + this->b->BoundingRadius();
 
 	if (distance >= radiusSum) return false;
 

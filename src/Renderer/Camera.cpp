@@ -1,5 +1,5 @@
-#include "SFML/Graphics.hpp"
 #include "Renderer/Camera.h"
+#include "SFML/Graphics.hpp"
 #include "Core/Vector2D.h"
 
 sf::Vector2f Camera::worldToScreen(const Vector2D v) const {

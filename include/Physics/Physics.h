@@ -1,4 +1,5 @@
 #pragma once
+#include "Core/Vector2D.h"
 #include "Body.h"
 
 class Physics {
