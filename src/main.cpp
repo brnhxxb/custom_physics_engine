@@ -61,6 +61,16 @@ int main() {
         renderer.Draw(window, bodies, shapes, camera);
         renderer.UpdateFpsCounter(window, bodies);
     }
-
+    std::cout << "Bodies count: " << bodies.size() << "\n";
+    for (int i = 0; i < 5 && i < bodies.size(); i++) {
+        std::cout << "Body " << i
+            << " | mass=" << bodies[i].mass
+            << " | restitution=" << bodies[i].restitution
+            << " | damping=" << bodies[i].damping
+            << " | friction=" << bodies[i].friction
+            << " | radius=" << bodies[i].BoundingRadius()
+            << " | pos=(" << bodies[i].position.x << "," << bodies[i].position.y << ")"
+            << "\n";
+    }
     return 0;
 }
