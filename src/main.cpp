@@ -2,13 +2,16 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 
-#include "Vector2D.h"
-#include "Body.h"
-#include "Physics.h"
-#include "World_Bounds.h"
-#include "CollisionSystem.h"
-#include "Camera.h"
-#include "BroadPhase.h"
+#include "Core/Vector2D.h"
+
+#include "Physics/Body.h"
+#include "Physics/BroadPhase.h"
+#include "Physics/Physics.h"
+#include "Physics/CollisionSystem.h"
+#include "Physics/World_Bounds.h"
+
+#include "Renderer/Camera.h"
+
 
 #include "TestSpawn.h"
 

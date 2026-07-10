@@ -4,9 +4,9 @@
 #include <cmath>
 #include <cstdlib>
 
-#include "Vector2D.h"
-#include "Body.h"
-#include "Camera.h"
+#include "Core/Vector2D.h"
+#include "Physics/Body.h"
+#include "Renderer/Camera.h"
 
 inline sf::Color HSVtoRGB(float h, float s, float v) {
 
