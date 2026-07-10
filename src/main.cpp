@@ -38,70 +38,70 @@ int main() {
     std::vector<Body> bodies;
     
     // ДЛЯ СПАВН ТЕСТА РАСКОМЕНТИТЬ
-    /*
+    
     std::vector<sf::CircleShape> shapes;
      SpawnGridOfBodies(bodies, shapes, camera, 250);
-    */
+    
 
     //КОМЕНТИТЬ ЛЛЯ СПАВНТЕСТА
-    Body body0{
-            {1.0f, 2.0f},
-            {0.95f, 2.0f},
-            {0, 0},
-            5.f,
-            0.5f,
-            0.99f,
-            0.4f,
-            std::make_unique<Circle>(0.1f)
-    };
-    bodies.push_back(std::move(body0));
+    //Body body0{
+    //        {1.0f, 2.0f},
+    //        {0.95f, 2.0f},
+    //        {0, 0},
+    //        5.f,
+    //        0.5f,
+    //        0.99f,
+    //        0.4f,
+    //        std::make_unique<Circle>(0.1f)
+    //};
+    //bodies.push_back(std::move(body0));
 
-    
-    Body body1{
-            {1.15f , 2.0f},
-            {1.15f, 2.0f},
-            {0,0},
-            5.f,
-            0.5f,
-            0.99f,
-            0.4f,
-            std::make_unique<Circle>(0.1f)
-    };
-    bodies.push_back(std::move(body1));
+    //
+    //Body body1{
+    //        {1.15f , 2.0f},
+    //        {1.15f, 2.0f},
+    //        {0,0},
+    //        5.f,
+    //        0.5f,
+    //        0.99f,
+    //        0.4f,
+    //        std::make_unique<Circle>(0.1f)
+    //};
+    //bodies.push_back(std::move(body1));
 
-    Body body2{
-        {1.8f, 1.8f},
-        {1.8f , 1.8f},
-        {0,0},
-        5.f,
-        0.5f,
-        0.99f,
-        0.4f,
-        std::make_unique<Circle>(0.1f)
-    };
-    bodies.push_back(std::move(body2));
+    //Body body2{
+    //    {1.8f, 1.8f},
+    //    {1.8f , 1.8f},
+    //    {0,0},
+    //    5.f,
+    //    0.5f,
+    //    0.99f,
+    //    0.4f,
+    //    std::make_unique<Circle>(0.1f)
+    //};
+    //bodies.push_back(std::move(body2));
 
     //КОМЕНТИТЬ ЕСЛИ НУЖЕН СПАВНТЕСТ 
     //***
-    std::vector<sf::CircleShape> shapes;
-    std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red, sf::Color::Yellow };
-    for (size_t i = 0; i < bodies.size(); i++)
-    {
-        float scaledRadius = bodies[i].shape->BoundingRadius() * camera.scale;
+    //std::vector<sf::CircleShape> shapes;
+    //std::vector<sf::Color> colors = { sf::Color::Green, sf::Color::Red, sf::Color::Yellow };
+    //for (size_t i = 0; i < bodies.size(); i++)
+    //{
+    //    float scaledRadius = bodies[i].shape->BoundingRadius() * camera.scale;
 
-        sf::CircleShape shape(scaledRadius);
+    //    sf::CircleShape shape(scaledRadius);
 
-        shape.setOrigin({
-            scaledRadius,
-            scaledRadius
-            });
+    //    shape.setOrigin({
+    //        scaledRadius,
+    //        scaledRadius
+    //        });
 
-        shape.setFillColor(
-            i < colors.size() ? colors[i] : sf::Color::White
-        );
+    //    shape.setFillColor(
+    //        i < colors.size() ? colors[i] : sf::Color::White
+    //    );
 
-        shapes.push_back(shape);
-    }
+    //    shapes.push_back(shape);
+    //}
     //***
 
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "SFML");
