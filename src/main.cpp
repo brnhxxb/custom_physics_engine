@@ -2,15 +2,19 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 
-#include "Vector2D.h"
-#include "Shape.h"
-#include "Circle.h"
-#include "Body.h"
-#include "Physics.h"
-#include "World_Bounds.h"
-#include "CollisionSystem.h"
-#include "Camera.h"
-#include "BroadPhase.h"
+#include "Core/Vector2D.h"
+
+#include "Shapes/Shape.h"
+#include "Shapes/Circle.h"
+
+#include "Physics/Body.h"
+#include "Physics/Physics.h"
+#include "Physics/World_Bounds.h"
+#include "Physics/CollisionSystem.h"
+
+#include "Renderer/Camera.h"
+
+#include "Physics/BroadPhase.h"
 
 #include "TestSpawn.h"
 
