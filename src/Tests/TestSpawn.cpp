@@ -57,10 +57,22 @@ void SpawnGridOfBodies(
 
         Vector2D pos = { x + jitterX, y + jitterY };
 
-        Body body{
-            pos, pos, {0.f, 0.f}, mass, restitution, damping, friction,
-            std::make_unique<Circle>(radius)
-        };
+        // Body body{
+        //     pos, pos, {0.f, 0.f}, mass, restitution, damping, friction,
+        //     std::make_unique<Circle>(radius)
+        // };
+        Body body;
+
+        body.position = pos;
+        body.previousPosition = pos;
+
+        body.mass = mass;
+
+        body.restitution = restitution;
+        body.damping = damping;
+        body.friction = friction;
+
+        body.shape = std::make_unique<Circle>(radius);
 
         bodies.push_back(std::move(body));
 

@@ -18,7 +18,14 @@ add_executable(balancer
 
 "include/Physics/Body.h"
 "include/Physics/BroadPhase.h"
-"include/Physics/CollisionSystem.h"
+
+"include/Physics/World/World.h"
+
+"include/Physics/Collision/CollisionDetection.h"
+"include/Physics/Collision/Solver/CollisionSolver.h"
+"include/Physics/Collision/Contact/Contact.h"
+"include/Physics/Collision/Algorithms/Circle_to_Circle.h"
+
 "include/Physics/Physics.h"
 "include/Physics/World_Bounds.h"
 
@@ -35,18 +42,23 @@ add_executable(balancer
 "src/Core/SimulationLoop.cpp"
   
 "src/Physics/BroadPhase.cpp"
-"src/Physics/CollisionSystem.cpp" 
+
+"src/Physics/World/World.cpp"
+
+"src/Physics/Collision/CollisionDetection.cpp"
+"src/Physics/Collision/Solver/CollisionSolver.cpp"
+"src/Physics/Collision/Algorithms/Circle_to_Circle.cpp"
+
 "src/Physics/Physics.cpp"  
 "src/Physics/World_Bounds.cpp"
- 
- 
+
 "src/Renderer/Camera.cpp"
 "src/Renderer/Renderer.cpp"
 
 "src/Shapes/Circle.cpp"
   
 "src/Tests/TestSpawn.cpp"
-)
+ "include/Physics/Collision/Algorithms/Box_to_Box.h" "src/Physics/Collision/Algorithms/Box_to_Box.cpp" "include/Physics/Collision/Geometry/Projection.h" "src/Physics/Collision/Geometry/Projection.cpp" "include/Physics/Collision/Geometry/Axis.h" "include/Physics/Collision/Geometry/SAT.h" "src/Physics/Collision/Geometry/Axis.cpp")
 
 target_link_libraries(balancer PRIVATE
     SFML::Graphics

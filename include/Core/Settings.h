@@ -2,7 +2,7 @@
 
 namespace Settings {
     constexpr float FixedDt = 1.f / 60.f;
-    constexpr int SubSteps = 6;
+    constexpr int SubSteps = 6; //
     constexpr float MaxFrameDt = 0.25f;
 
     constexpr int WindowWidth = 800;

@@ -8,7 +8,7 @@ struct PotentialPair {
 };
 
 struct BroadPhase {
-	std::vector<PotentialPair> FindPairs(std::vector<Body>& bodies);
+	std::vector<PotentialPair> FindPairs(std::vector<Body*>& bodies);
 
 private:
 	bool Overlap(const AABB& a, const AABB& b);

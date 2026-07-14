@@ -3,15 +3,15 @@
 
 #include <vector>
 
-std::vector<PotentialPair> BroadPhase::FindPairs(std::vector<Body>& bodies) {
+std::vector<PotentialPair> BroadPhase::FindPairs(std::vector<Body*>& bodies) {
 	std::vector<PotentialPair> pairs;
 
 	for (size_t i = 0; i < bodies.size(); i++) {
 		for (size_t j = i + 1; j < bodies.size(); j++) {
-			if (Overlap(bodies[i].GetAABB(), bodies[j].GetAABB())) {
+			if (Overlap(bodies[i]->GetAABB(), bodies[j]->GetAABB())) {
 				pairs.push_back({
-					&bodies[i],
-					&bodies[j]
+					bodies[i],
+					bodies[j]
 					});
 			}
 		}

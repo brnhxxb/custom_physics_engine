@@ -1,21 +1,15 @@
 #pragma once
 #include <vector>
 #include "Physics/Body.h"
-#include "Physics/Physics.h"
-#include "Physics/World_Bounds.h"
-#include "Physics/CollisionSystem.h"
-#include "Physics/BroadPhase.h"
+#include "Physics/World/World.h"
 
 class SimulationLoop {
 public:
-    SimulationLoop(Physics& physics, World_Bounds& world, CollisionSystem& collision, BroadPhase& broadPhase);
+    explicit SimulationLoop(PhysicsWorld& Physics_world);
 
-    void Update(std::vector<Body>& bodies, float frameDt);
+    void Update(float frameDt);
 
 private:
-    Physics& m_physics;
-    World_Bounds& m_world;
-    CollisionSystem& m_collision;
-    BroadPhase& m_broadPhase;
+    PhysicsWorld& m_physicsWorld;
     float m_accumulator = 0.f;
 };
